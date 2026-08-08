@@ -1,0 +1,12 @@
+# Local AGENTS override example
+
+Use this only for local/developer-specific instructions that should override repository defaults.
+Do not place durable project architecture here.
+
+Examples:
+
+- Prefer a particular local test database command.
+- Do not start Docker automatically on this machine.
+- Use an alternate local service endpoint.
+
+Keep secrets out of this file even when it is gitignored.
