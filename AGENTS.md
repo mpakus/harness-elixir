@@ -21,6 +21,8 @@ Before changing code:
 4. Inspect nearby code before inventing a new pattern.
 5. For substantial work, create or update an ExecPlan under `docs/exec-plans/active/`.
 
+For a dependency refresh or acceptance checks involving tenancy, provider jobs or realtime delivery, use the [Elixir project harness skill](.agents/skills/elixir-project-harness/SKILL.md).
+
 ## Core rules
 
 - Preserve existing architecture unless the task explicitly changes it.

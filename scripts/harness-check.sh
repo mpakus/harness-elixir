@@ -2,9 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FALLBACK_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-ROOT="$(git -C "$FALLBACK_ROOT" rev-parse --show-toplevel 2>/dev/null || printf '%s\n' "$FALLBACK_ROOT")"
-cd "$ROOT"
+cd "$SCRIPT_DIR/.."
 
 MODE="${1:-structure}"
 if [[ "$MODE" != "structure" && "$MODE" != "quality" && "$MODE" != "full" ]]; then
@@ -13,6 +11,7 @@ if [[ "$MODE" != "structure" && "$MODE" != "quality" && "$MODE" != "full" ]]; th
 fi
 
 required=(
+  ".agents/skills/elixir-project-harness/SKILL.md"
   "AGENTS.md"
   "PROJECT.md"
   "ARCHITECTURE.md"
@@ -37,7 +36,7 @@ done
 secret_scan="$(mktemp -t harness-secrets.XXXXXX)"
 trap 'rm -f "$secret_scan"' EXIT
 
-if grep -RInE --exclude-dir=.git --exclude='*.example' \
+if grep -RIlE --exclude-dir=.git --exclude='*.example' \
   '(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' \
   . >"$secret_scan" 2>/dev/null; then
   echo "POSSIBLE SECRET MATERIAL FOUND:"

@@ -35,6 +35,22 @@ Before adding one:
 
 Do not replace established libraries casually.
 
+### Application dependency versions
+
+Stable Hex releases verified on November 28, 2026 for libraries used in recent projects. Use the rows that match the application's manifest. Check the chosen release against the Elixir/OTP versions used locally, in CI and in the release image.
+
+| Capability | Package | Stable release |
+| --- | --- | --- |
+| HTTP framework | [phoenix](https://hex.pm/packages/phoenix) | 1.8.17 |
+| Server-rendered interactive UI | [phoenix_live_view](https://hex.pm/packages/phoenix_live_view) | 1.2.15 |
+| HTTP and WebSocket server | [bandit](https://hex.pm/packages/bandit) | 1.15.0 |
+| SQL access | [ecto_sql](https://hex.pm/packages/ecto_sql) | 3.14.0 |
+| PostgreSQL driver | [postgrex](https://hex.pm/packages/postgrex) | 0.23.0 |
+| SQLite adapter | [ecto_sqlite3](https://hex.pm/packages/ecto_sqlite3) | 0.26.0 |
+| Durable jobs | [oban](https://hex.pm/packages/oban) | 2.24.2 |
+
+Run `mix hex.outdated` in the consuming project to see what its constraints allow. Inspect any exact pins, overrides and build-time patches before editing requirements. Update the selected packages, review `mix.lock`, then run `mix hex.audit` and the project's quality checks. See the [static analysis guide](STATIC_ANALYSIS.md) for development-only dependencies.
+
 ## Configuration
 
 - Compile-time config belongs in compile-time config.

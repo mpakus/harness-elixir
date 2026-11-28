@@ -6,7 +6,8 @@ Fill this file when starting a new project. Keep it short and factual.
 
 - Product name: `TODO`
 - OTP app: `TODO`
-- Main web module: `TODOWeb`
+- Mix project location: `repository root / subdirectory`
+- Main web module, if applicable: `TODO`
 - One-sentence purpose: `TODO`
 - Primary users: `TODO`
 
@@ -38,7 +39,8 @@ Mark only what actually applies.
 - Elixir version: `from .tool-versions/mise/mix.exs`
 - OTP version: `TODO`
 - Phoenix version: `from mix.exs`
-- Database: `PostgreSQL`
+- Database and adapter: `PostgreSQL / SQLite / none / other`
+- Dependency pins required by local patches: `none / package, patch path and verification command`
 - Primary ID strategy: `TODO`
 - CSS/UI: `TODO`
 - Background jobs: `none / Oban / other`

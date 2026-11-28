@@ -16,24 +16,32 @@ The harness follows the "map, not encyclopedia" approach: `AGENTS.md` stays shor
 
 ## Install in a new project
 
-Copy the harness into the repository root:
+From the harness checkout, copy the template into the target repository. This command preserves existing project files and includes the repository-local Codex skill.
 
 ```bash
-cp -R path/to/elixir-phoenix-codex-harness/. path/to/new-project/
-chmod +x scripts/harness-*.sh
+project=/absolute/path/to/new-project
+rsync -aR --ignore-existing --exclude='exec-plans/active/*.md' --exclude='exec-plans/completed/*.md' \
+  AGENTS.md AGENTS.override.md.example PROJECT.md ARCHITECTURE.md \
+  docs scripts/harness-check.sh scripts/harness-new-plan.sh .agents/skills/elixir-project-harness "$project/"
 ```
 
 Then:
 
-1. Fill in `PROJECT.md`.
+1. Merge any relevant harness instructions into existing project docs, then fill in `PROJECT.md`.
 2. Adjust `ARCHITECTURE.md` after the initial project scaffold exists.
 3. Delete sections from docs that are permanently irrelevant to the product.
-4. Run `scripts/harness-check.sh`.
+4. From the target project, run `scripts/harness-check.sh`.
 5. Commit the harness with the project so repository knowledge evolves with the code.
 
 ## Important principle
 
 Do not turn `AGENTS.md` into a giant manual. Put durable detail in the focused docs and link to it from `AGENTS.md`.
+
+## Using the skill
+
+Open the target repository in Codex and ask, for example, “Use `$elixir-project-harness` to refresh our LiveView dependency and verify the affected application flow.” The [skill](.agents/skills/elixir-project-harness/SKILL.md) also covers tenant isolation, retryable provider work and realtime delivery. Its workflow applies to plain Mix services as well as Phoenix apps.
+
+For a Mix project in a monorepo, install the harness in the directory containing its `mix.exs` and open that directory in Codex. For an existing harness installation, review and merge changes to the packaged files. The copy command skips files that already exist.
 
 ## Files
 
@@ -61,15 +69,7 @@ Do not turn `AGENTS.md` into a giant manual. Put durable detail in the focused d
 
 ## Standard quality tooling
 
-For new Phoenix projects, the harness recommends these development dependencies as the default static-analysis baseline:
-
-```elixir
-{:credo, "~> 1.7", only: [:dev, :test], runtime: false}
-{:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
-{:sobelow, "~> 0.14", only: [:dev, :test], runtime: false, warn_if_outdated: true}
-```
-
-See `docs/STATIC_ANALYSIS.md` for setup, quality aliases and CI behavior.
+The template recommends Credo, Dialyxir and Sobelow. Copy the current Mix requirements and quality aliases from the [static analysis guide](docs/STATIC_ANALYSIS.md). For application libraries and database adapters, see the [dependency reference](docs/ENGINEERING.md#application-dependency-versions).
 
 ## Optional tooling
 

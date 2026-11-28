@@ -10,9 +10,9 @@ Add these dependencies to `mix.exs` unless the project has a documented reason n
 defp deps do
   [
     # ...application dependencies...
-    {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-    {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
-    {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false, warn_if_outdated: true}
+    {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
+    {:dialyxir, "~> 1.4.9", only: [:dev, :test], runtime: false},
+    {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false, warn_if_outdated: true}
   ]
 end
 ```
@@ -23,7 +23,7 @@ Then run:
 mix deps.get
 ```
 
-Do not pin the harness to an exact patch release. Let `mix.lock` pin the resolved version for each project.
+These ranges start at the stable releases verified on November 28, 2026 and accept later patches in the same minor series. For an existing application with all three tools, update its requirements, run `mix deps.update credo dialyxir sobelow` and review the lockfile diff. Check the project's Sobelow configuration and triage new findings when moving from 0.14. [Credo releases](https://hex.pm/packages/credo/versions) · [Dialyxir releases](https://hex.pm/packages/dialyxir/versions) · [Sobelow releases](https://hex.pm/packages/sobelow/versions)
 
 ## Credo — code smells and maintainability
 
@@ -75,6 +75,8 @@ Run:
 mix sobelow --exit
 ```
 
+If Sobelow reports that it cannot find a Phoenix router, pass the router's path with `--router` or set `router:` in the project's `.sobelow-conf`. Verify the warning clears on the next run.
+
 For additional context while investigating findings:
 
 ```bash
@@ -91,9 +93,13 @@ Agent rules:
 
 ## Recommended aliases
 
-For projects that do not already have equivalent aliases, add something like this to `mix.exs`:
+For projects that do not already have equivalent aliases, merge these entries into the existing aliases and CLI settings in `mix.exs`. Running the aliases in the test environment lets the nested `test` task share the compilation environment.
 
 ```elixir
+def cli do
+  [preferred_envs: [quality: :test, "quality.full": :test]]
+end
+
 defp aliases do
   [
     # ...project aliases...
