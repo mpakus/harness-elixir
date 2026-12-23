@@ -39,7 +39,7 @@ Do not turn `AGENTS.md` into a giant manual. Put durable detail in the focused d
 
 ## Using the skill
 
-Open the target repository in Codex and ask, for example, “Use `$elixir-project-harness` to refresh our LiveView dependency and verify the affected application flow.” The [skill](.agents/skills/elixir-project-harness/SKILL.md) also covers tenant isolation, retryable provider work and realtime delivery. Its workflow applies to plain Mix services as well as Phoenix apps.
+Open the target repository in Codex and ask, for example, “Use `$elixir-project-harness` to review the lockfile, trace transitive advisories and identify compatible fixes.” The [skill](.agents/skills/elixir-project-harness/SKILL.md) also covers tenant isolation, LiveView access, file uploads, retryable jobs, realtime delivery and release images. Its workflow applies to plain Mix services as well as Phoenix apps.
 
 For a Mix project in a monorepo, install the harness in the directory containing its `mix.exs` and open that directory in Codex. For an existing harness installation, review and merge changes to the packaged files. The copy command skips files that already exist.
 

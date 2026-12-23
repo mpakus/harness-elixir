@@ -38,6 +38,8 @@ Treat uploaded files as hostile input:
 - control public/private access explicitly
 - process risky formats in isolated/limited workflows where applicable
 
+For uploads that touch disk, check temporary directory and file permissions under the runtime user. Consume the validated file within its managed lifetime and test cancellation cleanup. For archives, reject unsafe entry paths and enforce both per-entry and total byte limits while decompressing. Treat sizes in the directory as claims to verify. [Plug upload advisory](https://github.com/elixir-plug/plug/security/advisories/GHSA-98gh-x2cw-f3v8)
+
 ## Web security
 
 Preserve Phoenix protections for CSRF, signed/encrypted session data and output escaping. Avoid raw HTML rendering unless content is deliberately sanitized.

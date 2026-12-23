@@ -62,6 +62,8 @@ Production deployment should expose appropriate health/readiness behavior for th
 
 ## Deployments
 
+For native dependencies and external binaries, match the release CPU baseline and system libraries in the test environment. Exercise a representative operation in the built image under its runtime user, such as rendering a PDF with the packaged fonts. An HTTP health check covers only the path it calls. Scan the deployed image architecture for OS packages and run `mix hex.audit` against the source lockfile even when the final image omits Mix metadata.
+
 Before merging changes with operational impact, state:
 
 - new environment variables/secrets

@@ -12,7 +12,7 @@ defp deps do
     # ...application dependencies...
     {:credo, "~> 1.7.19", only: [:dev, :test], runtime: false},
     {:dialyxir, "~> 1.4.9", only: [:dev, :test], runtime: false},
-    {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false, warn_if_outdated: true}
+    {:sobelow, "~> 0.20.0", only: [:dev, :test], runtime: false, warn_if_outdated: true}
   ]
 end
 ```
@@ -23,7 +23,7 @@ Then run:
 mix deps.get
 ```
 
-These ranges start at the stable releases verified on November 28, 2026 and accept later patches in the same minor series. For an existing application with all three tools, update its requirements, run `mix deps.update credo dialyxir sobelow` and review the lockfile diff. Check the project's Sobelow configuration and triage new findings when moving from 0.14. [Credo releases](https://hex.pm/packages/credo/versions) · [Dialyxir releases](https://hex.pm/packages/dialyxir/versions) · [Sobelow releases](https://hex.pm/packages/sobelow/versions)
+These ranges start at the stable releases verified on December 22, 2026 and accept later patches in the same minor series. For an existing application, update only the selected tools. Moving from `~> 0.19.0` to Sobelow 0.20 requires a requirement change before `mix deps.update sobelow`. Review the resulting lockfile and scanner settings. [Credo releases](https://hex.pm/packages/credo/versions) · [Dialyxir releases](https://hex.pm/packages/dialyxir/versions) · [Sobelow releases](https://hex.pm/packages/sobelow/versions)
 
 ## Credo — code smells and maintainability
 
@@ -75,6 +75,8 @@ Run:
 mix sobelow --exit
 ```
 
+For Sobelow 0.20, use `mix sobelow --exit --strict --summary` to check coverage as well as findings. A partial scan exits with status 2 under `--strict`. Investigate unreadable inputs, parse errors and analysis limits before reporting a clean scan. Include `--include-mix-tasks` when reviewing code in `lib/mix/tasks/`. [Sobelow 0.20 documentation](https://hexdocs.pm/sobelow/0.20.0/readme.html)
+
 If Sobelow reports that it cannot find a Phoenix router, pass the router's path with `--router` or set `router:` in the project's `.sobelow-conf`. Verify the warning clears on the next run.
 
 For additional context while investigating findings:
@@ -108,7 +110,7 @@ defp aliases do
       "compile --warnings-as-errors",
       "test",
       "credo --strict",
-      "sobelow --exit"
+      "sobelow --exit --strict --summary"
     ],
     "quality.full": ["quality", "dialyzer"]
   ]
@@ -122,12 +124,16 @@ Dialyzer is intentionally in the full gate because PLT creation/analysis can be 
 Pull requests should normally run:
 
 ```bash
+mix deps.get --check-locked
+mix hex.audit
 mix format --check-formatted
 mix compile --warnings-as-errors
 mix test
 mix credo --strict
-mix sobelow --exit
+mix sobelow --exit --strict --summary
 ```
+
+Run the first two commands separately for applications with a committed lockfile. The first checks reproducibility and the second checks current advisories and retirements. Record a registry failure as an incomplete audit. Use the flags supported by the project's installed Sobelow version. [Hex audit](https://hexdocs.pm/hex/Mix.Tasks.Hex.Audit.html)
 
 Also run:
 
