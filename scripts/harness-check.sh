@@ -2,12 +2,22 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR/.."
+cd -P "$SCRIPT_DIR/.."
 
-MODE="${1:-structure}"
-if [[ "$MODE" != "structure" && "$MODE" != "quality" && "$MODE" != "full" ]]; then
-  echo "Usage: $0 [structure|quality|full]"
+usage() {
+  echo "Usage: $0 [structure|quality|full] [--mix-root DIRECTORY]" >&2
   exit 2
+}
+
+MODE=structure
+case "${1:-}" in
+  structure|quality|full) MODE="$1"; shift ;;
+esac
+
+mix_root=.
+if (( $# > 0 )); then
+  [[ $# == 2 && "$1" == "--mix-root" && -n "$2" && "$2" != /* ]] || usage
+  mix_root="$2"
 fi
 
 required=(
@@ -55,11 +65,23 @@ run_check() {
   "$@"
 }
 
-if [[ -f mix.exs ]]; then
-  echo "Phoenix/Elixir project detected."
+if grep -q 'Product name: `TODO`' PROJECT.md 2>/dev/null; then
+  echo "WARN: PROJECT.md has not been initialized."
+fi
 
-  if command -v mix >/dev/null 2>&1; then
-    echo "mix available: $(mix --version | tail -n 1)"
+if (( $# > 0 )); then
+  harness_root="$PWD"
+  if ! cd -P -- "./$mix_root" || [[ "$PWD/" != "$harness_root/"* || ! -f mix.exs ]]; then
+    echo "ERROR: --mix-root must select a directory with mix.exs inside the harness root." >&2
+    exit 2
+  fi
+fi
+
+if [[ -f mix.exs ]]; then
+  echo "Phoenix/Elixir project detected in $mix_root."
+
+  if command -v mix >/dev/null 2>&1 && mix_version="$(mix --version)"; then
+    echo "mix available: ${mix_version##*$'\n'}"
 
     for dep in credo dialyxir sobelow; do
       if has_dep "$dep"; then
@@ -86,15 +108,14 @@ if [[ -f mix.exs ]]; then
     if [[ "$MODE" == "full" ]] && has_dep dialyxir; then
       run_check mix dialyzer
     fi
+  elif [[ "$MODE" == "structure" ]]; then
+    echo "WARN: Mix is unavailable in $mix_root."
   else
-    echo "WARN: mix is not available in PATH; code checks skipped."
+    echo "ERROR: $MODE checks require a working Mix installation in $mix_root." >&2
+    exit 1
   fi
 else
   echo "INFO: mix.exs not present yet; harness-only check."
-fi
-
-if grep -q 'Product name: `TODO`' PROJECT.md 2>/dev/null; then
-  echo "WARN: PROJECT.md has not been initialized."
 fi
 
 if [[ "$failed" -ne 0 ]]; then
@@ -105,6 +126,5 @@ fi
 echo
 echo "Harness structure OK."
 if [[ "$MODE" == "structure" && -f mix.exs ]]; then
-  echo "TIP: run '$0 quality' for format/compile/test/Credo/Sobelow."
-  echo "TIP: run '$0 full' to include Dialyxir."
+  echo "TIP: use quality for format/compile/test/Credo/Sobelow or full to include Dialyxir."
 fi

@@ -1,13 +1,19 @@
 ---
 name: elixir-project-harness
-description: Adapt the Elixir harness to a Mix project, refresh its Hex dependencies, or select acceptance checks for changes to tenant scope, LiveView uploads, provider jobs, realtime delivery and release images.
+description: Adapt the Elixir harness to one or more Mix projects, trace CI checks, refresh Hex dependencies, and verify tenancy, LiveView access, uploads, provider jobs, realtime delivery and release images.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Elixir project harness
 
-Start at the Mix root that owns the change. Read its agent instructions, project profile and architecture map when present. Check `mix.exs`, `mix.lock`, runtime pins and CI for what actually runs. A Phoenix application may use PostgreSQL or SQLite. A transport service may have neither Phoenix nor a database.
+## Find the verification entry point
+
+Read the repository instructions, project profile and architecture map when present. Trace the CI job from its working directory through any Make targets, scripts and Mix aliases. Identify the manifest, lockfile, toolchain and services that own the change. Some repositories build from a top-level Makefile with no root Mix project.
+
+- For independent Mix projects, run checks in each affected directory. For an umbrella, check which configuration and lockfile the children share. Follow any dependency declarations loaded from other files.
+- When the harness sits above the project, use `scripts/harness-check.sh full --mix-root elixir` with the actual relative directory. Run additional project-specific CI checks such as generator tests or production compilation where relevant.
+- For a runtime change, test the supported Elixir/OTP pairs that bracket the change. For a feature flag, database adapter or build environment, exercise the affected variants. Report the combinations tested, any excluded suites and which failures CI treats as advisory.
 
 ## Refresh a dependency
 

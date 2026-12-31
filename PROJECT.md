@@ -7,6 +7,7 @@ Fill this file when starting a new project. Keep it short and factual.
 - Product name: `TODO`
 - OTP app: `TODO`
 - Mix project location: `repository root / subdirectory`
+- CI entry point and working directory: `TODO`
 - Main web module, if applicable: `TODO`
 - One-sentence purpose: `TODO`
 - Primary users: `TODO`

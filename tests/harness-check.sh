@@ -24,6 +24,51 @@ fi
 [[ "$output" == *"MISSING: $skill"* ]]
 mv "$fixture/skill.md" "$app/$skill"
 
+# A monorepo may keep its harness at the top and run Mix from a subdirectory.
+mkdir -p "$fixture/bin" "$app/services/web app"
+cat > "$fixture/bin/mix" <<'MIX'
+#!/usr/bin/env bash
+set -eu
+[[ "$PWD" -ef "$expected_root" ]] || exit 12
+echo "$*" >> "$mix_log"
+if [[ "$*" == "--version" ]]; then
+  echo "Mix fixture"
+  exit "${version_status:-0}"
+fi
+MIX
+chmod +x "$fixture/bin/mix"
+export PATH="$fixture/bin:$PATH"
+export mix_log="$fixture/commands"
+export expected_root="$app/services/web app"
+echo '{:credo, "~> 1.7"}' > "$expected_root/mix.exs"
+"$check" --mix-root "services/web app"
+"$check" quality --mix-root "services/web app"
+diff -u - "$mix_log" <<'COMMANDS'
+--version
+--version
+format --check-formatted
+compile --warnings-as-errors
+test
+credo --strict
+COMMANDS
+
+mkdir "$fixture/apps/outside"
+touch "$fixture/apps/outside/mix.exs"
+ln -s "$fixture/apps/outside" "$app/external"
+for invalid in "services" "../outside" "external" "missing"; do
+  if "$check" full --mix-root "$invalid" > /dev/null 2>&1; then
+    echo "Accepted invalid Mix root: $invalid" >&2
+    exit 1
+  else
+    [[ $? == 2 ]]
+  fi
+done
+
+if version_status=1 "$check" full --mix-root "services/web app" > /dev/null 2>&1; then
+  echo "Accepted a broken Mix installation" >&2
+  exit 1
+fi
+
 # Report the filename, without disclosing the matching value in logs.
 marker="sk-$(printf '%024d' 0)"
 printf '%s\n' "$marker" > "$app/sample.txt"

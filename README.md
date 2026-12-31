@@ -41,7 +41,21 @@ Do not turn `AGENTS.md` into a giant manual. Put durable detail in the focused d
 
 Open the target repository in Codex and ask, for example, “Use `$elixir-project-harness` to review the lockfile, trace transitive advisories and identify compatible fixes.” The [skill](.agents/skills/elixir-project-harness/SKILL.md) also covers tenant isolation, LiveView access, file uploads, retryable jobs, realtime delivery and release images. Its workflow applies to plain Mix services as well as Phoenix apps.
 
-For a Mix project in a monorepo, install the harness in the directory containing its `mix.exs` and open that directory in Codex. For an existing harness installation, review and merge changes to the packaged files. The copy command skips files that already exist.
+For an existing installation, review and merge updates to the packaged files. The copy command skips files that already exist.
+
+## Checking nested Mix projects
+
+You can install the harness beside `mix.exs` or keep one copy at the repository root. For example, if the application lives in `elixir/`, run the following from the repository root.
+
+```bash
+scripts/harness-check.sh full --mix-root elixir
+```
+
+The checker validates the harness files and scans for secrets from the installation directory. It runs Mix in the selected directory, which must be inside that tree and contain `mix.exs`. Repeat for each affected project. Without a directory argument, the checker uses the installation directory and performs only harness checks if it contains no `mix.exs`.
+
+Use `structure` for a template check, `quality` for formatting, compilation, tests and configured Credo and Sobelow checks, and `full` to include configured Dialyzer checks. Both code-check modes fail when a Mix project is selected and Mix cannot start. See the [testing guide](docs/TESTING.md#matching-project-ci) for project-specific checks.
+
+The [GitHub project review](docs/exec-plans/completed/2026-12-30-github-project-review.md) records the five repositories and CI practices behind this workflow.
 
 ## Files
 

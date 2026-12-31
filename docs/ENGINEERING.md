@@ -37,7 +37,7 @@ Do not replace established libraries casually.
 
 ### Application dependency versions
 
-Stable Hex releases checked on December 22, 2026. Use this snapshot to review packages already in the dependency tree. Keep transitive libraries under their existing owner unless the application uses them directly.
+Stable Hex releases checked on December 30, 2026. Use this snapshot to review packages already in the dependency tree. Keep transitive libraries under their existing owner unless the application uses them directly.
 
 | Capability | Package | Stable release |
 | --- | --- | --- |
@@ -45,14 +45,16 @@ Stable Hex releases checked on December 22, 2026. Use this snapshot to review pa
 | Interactive UI | [phoenix_live_view](https://hex.pm/packages/phoenix_live_view) | 1.2.18 |
 | Request parsing and uploads | [plug](https://hex.pm/packages/plug) | 1.21.0 |
 | HTTP and WebSocket server | [bandit](https://hex.pm/packages/bandit) | 1.16.0 |
-| HTTP transport | [mint](https://hex.pm/packages/mint) | 1.12.1 |
+| HTTP transport | [mint](https://hex.pm/packages/mint) | 1.12.2 |
 | SQL access | [ecto_sql](https://hex.pm/packages/ecto_sql) | 3.15.0 |
 | PostgreSQL driver | [postgrex](https://hex.pm/packages/postgrex) | 0.23.1 |
 | SQLite adapter | [ecto_sqlite3](https://hex.pm/packages/ecto_sqlite3) | 0.27.0 |
 | Durable jobs | [oban](https://hex.pm/packages/oban) | 2.24.3 |
-| YAML parsing | [yaml_elixir](https://hex.pm/packages/yaml_elixir) | 2.13.1 |
+| YAML parsing | [yaml_elixir](https://hex.pm/packages/yaml_elixir) | 2.14.0 |
 
-Check the project's supported series first. LiveView projects on `~> 1.1.0` can take [1.1.36](https://hex.pm/packages/phoenix_live_view/1.1.36) within that range. Hex retired [Postgrex 0.23.0](https://hex.pm/packages/postgrex/0.23.0) for a security issue. Oban 2.24.3, ecto_sqlite3 0.27.0 and yaml_elixir 2.13.1 each require Elixir `~> 1.17`.
+Check the project's supported series first. LiveView projects on `~> 1.1.0` can take [1.1.36](https://hex.pm/packages/phoenix_live_view/1.1.36) within that range. Hex retired [Postgrex 0.23.0](https://hex.pm/packages/postgrex/0.23.0) for a security issue. Oban 2.24.3, ecto_sqlite3 0.27.0 and yaml_elixir 2.14.0 each require Elixir `~> 1.17`.
+
+Check the resolved Mint version even when an HTTP client pulls it in transitively. Mint 1.12.2 bounds the size of response content lengths to address [CVE-2026-155482](https://github.com/elixir-mint/mint/security/advisories/GHSA-342q-p7p7-qqcm).
 
 Check the runtime separately from the lockfile. [Elixir 1.20.5](https://github.com/elixir-lang/elixir/releases/tag/v1.20.5) includes security fixes for URI, JSON and Mix. For projects using a registry mirror, verify that it forwards the signing keys and freshness header required by [Hex 2.8.0](https://github.com/hexpm/hex/releases/tag/v2.8.0).
 

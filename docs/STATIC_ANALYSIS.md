@@ -23,7 +23,7 @@ Then run:
 mix deps.get
 ```
 
-These ranges start at the stable releases verified on December 22, 2026 and accept later patches in the same minor series. For an existing application, update only the selected tools. Moving from `~> 0.19.0` to Sobelow 0.20 requires a requirement change before `mix deps.update sobelow`. Review the resulting lockfile and scanner settings. [Credo releases](https://hex.pm/packages/credo/versions) · [Dialyxir releases](https://hex.pm/packages/dialyxir/versions) · [Sobelow releases](https://hex.pm/packages/sobelow/versions)
+These ranges start at the stable releases verified on December 30, 2026 and accept later patches in the same minor series. For an existing application, update only the selected tools. Moving from `~> 0.19.0` to Sobelow 0.20 requires a requirement change before `mix deps.update sobelow`. Review the resulting lockfile and scanner settings. [Credo releases](https://hex.pm/packages/credo/versions) · [Dialyxir releases](https://hex.pm/packages/dialyxir/versions) · [Sobelow releases](https://hex.pm/packages/sobelow/versions)
 
 ## Credo — code smells and maintainability
 
