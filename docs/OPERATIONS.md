@@ -58,7 +58,9 @@ Avoid logging raw sensitive content.
 
 ## Health
 
-Production deployment should expose appropriate health/readiness behavior for the platform. Health checks should not perform expensive external work on every probe.
+Check what the platform does with a failed probe. Liveness answers whether to restart the process. Readiness answers whether to send new traffic. A temporary database outage can make an instance unready while the process remains healthy.
+
+For readiness, list the endpoints and dependencies required to serve traffic. Keep checks cheap and within the platform timeout. Test startup, normal operation, loss and recovery of a required dependency, and shutdown draining. For example, an HTTP probe might return 200 only while ready and 503 with a short reason in the other states. Verify that draining stops new traffic before the process exits. Keep exception details out of public responses.
 
 ## Deployments
 

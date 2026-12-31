@@ -1,8 +1,8 @@
 ---
 name: elixir-project-harness
-description: Adapt the Elixir harness to one or more Mix projects, trace CI checks, refresh Hex dependencies, and verify tenancy, LiveView access, uploads, provider jobs, realtime delivery and release images.
+description: Adapt the Elixir harness to one or more Mix projects, trace CI checks, refresh Hex dependencies, and verify Phoenix routes, LiveView sessions, Channel permissions, tenancy, uploads, provider jobs, realtime delivery, readiness and release images.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Elixir project harness
@@ -27,12 +27,16 @@ Read the repository instructions, project profile and architecture map when pres
 | When the change affects | Acceptance check |
 | --- | --- |
 | Organization-scoped records | Create resources for two organizations. Exercise list, lookup by a known foreign ID and the changed mutation through the public context. Verify the other organization's record survives intact. |
-| Role changes and LiveView navigation | Use independent browser sessions for privileged and restricted users. Exercise the authorized flow and verify server-side denial after a direct visit and a reconnect. |
+| Protected Phoenix routes | Trace the path ID through the access plug and the context. Check a permitted request, a foreign ID with a conflicting permitted ID in the query or body, and a missing ID. Verify the denial contract and inspect both records after a denied write. |
+| LiveView authentication | Use independent browser sessions. Follow a protected deep link through sign-in to the exact destination and revisit it. Verify server-side denial on a restricted user’s direct visit and on reconnect after revocation. |
+| LiveView subscriptions | Check initial HTML and connected updates. Switch resources, send an event for the old resource and verify the new view stays correct. Use a bounded assertion for asynchronous rendering. |
+| Private Channels | On an open connection, change read and write access independently. At the documented refresh or disconnect point, check what each client can receive and publish. When presence access is granted, check for one initial snapshot and no replay on unchanged refresh. |
 | Uploads and archives | Test normal consumption, cancellation and cleanup. Bound actual decompressed output per entry and across the archive. Check that malformed inputs leave no partial records or files. |
 | Schema-per-tenant migrations | Exercise both a newly provisioned schema and an existing tenant upgraded from the previous version. Verify which objects live in the shared schema and which use the tenant prefix. |
 | Retryable external work | Persist the request identity and relevant input before starting the effect. Restart the owning process and replay the same request. Verify its recorded result, the effect count and what happens if the same key carries different input. Reconcile an uncertain remote result before retrying a non-idempotent call. |
 | Provider adapters and parsers | Exercise a saved response and the failure or empty-result path through the adapter. For seed/setup changes, run setup twice and check durable rows, queued jobs and provider call counts. Identify live contract checks separately in the validation report. |
 | WebSocket fan-out | Verify delivery with a real protocol client. Record offered, accepted and delivered rates, queue skips, missing and duplicate frames. Compare latency at matched delivered throughput. Exercise reconnects separately when changing connection lifecycle. |
+| Readiness probes | Identify the platform action on failure. Check startup, healthy operation, dependency loss, recovery and draining. Confirm which states stop new traffic and which trigger a restart. |
 | Release images and system tools | Verify the built artifact on the target architecture and CPU baseline. Check HTTP readiness and exercise a feature that uses the changed native library, renderer or binary. Audit the Mix lock and OS packages separately. |
 
 Choose checks that cover the requested change. Record the command, the observed result and any live service or release path left unverified.

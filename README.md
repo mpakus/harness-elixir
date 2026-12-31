@@ -41,6 +41,8 @@ Do not turn `AGENTS.md` into a giant manual. Put durable detail in the focused d
 
 Open the target repository in Codex and ask, for example, “Use `$elixir-project-harness` to review the lockfile, trace transitive advisories and identify compatible fixes.” The [skill](.agents/skills/elixir-project-harness/SKILL.md) also covers tenant isolation, LiveView access, file uploads, retryable jobs, realtime delivery and release images. Its workflow applies to plain Mix services as well as Phoenix apps.
 
+For a Phoenix change, try “Use `$elixir-project-harness` to verify that a user who loses write access while connected can still read updates but can no longer publish.” The [Phoenix application review](docs/exec-plans/completed/2026-12-30-phoenix-applications.md) links the five products behind the [regression checks](docs/TESTING.md#phoenix-regression-checks) and [readiness guidance](docs/OPERATIONS.md#health).
+
 For an existing installation, review and merge updates to the packaged files. The copy command skips files that already exist.
 
 ## Checking nested Mix projects

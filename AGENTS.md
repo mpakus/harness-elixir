@@ -21,7 +21,7 @@ Before changing code:
 4. Inspect nearby code before inventing a new pattern.
 5. For substantial work, create or update an ExecPlan under `docs/exec-plans/active/`.
 
-For CI checks across Mix projects, dependency reviews and acceptance checks involving tenancy, LiveView access, uploads, provider jobs, realtime delivery or release images, use the [Elixir project harness skill](.agents/skills/elixir-project-harness/SKILL.md).
+Use the [Elixir project harness skill](.agents/skills/elixir-project-harness/SKILL.md) for CI and dependency reviews, Phoenix access and realtime checks, tenancy, uploads, provider jobs, readiness and release images.
 
 ## Core rules
 

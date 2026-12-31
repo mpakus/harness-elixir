@@ -67,6 +67,8 @@ If multi-tenancy is enabled, tenant isolation is a correctness and security inva
 - Authorization model: `TODO`
 - Roles/permissions: `TODO`
 - SSO/passkeys/SAML/OIDC: `TODO`
+- Protected routes and topics: `resource identifier, access policy, denial response`
+- Open sessions after permission changes: `refresh, disconnect, expiry or other`
 
 ## Data sensitivity
 

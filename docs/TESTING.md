@@ -24,6 +24,35 @@ Use for important interactive flows and regressions in server-driven UI behavior
 
 Test job idempotency, retry-sensitive behavior and adapter contract translation. Stub/mock at explicit external boundaries, not deep inside domain code.
 
+## Phoenix regression checks
+
+Pick the transition affected by the change. Start with a successful operation so that a broken setup cannot pass a denial test.
+
+| Workflow | What to exercise |
+| --- | --- |
+| Protected HTTP resource | Compare the caller's own record, a foreign record and a missing record. Send a conflicting ID in the query or body. For writes, reload both records and check for unintended effects. |
+| Protected deep link | Visit a specific child page while signed out. Check failed sign-in, successful return to that exact page and a fresh visit with the persisted session. Exercise the hook in a browser if JavaScript owns persistence. |
+| LiveView receiving updates | Check initial HTML, connect, trigger a scoped update and assert the visible result. Change resources or reconnect, then verify that old events cannot change the new view. Synchronize with a message or bounded assertion. |
+| Private channel | On the same connection, change read and write grants separately. Wait for refresh acknowledgement or close, then check delivery and the effect of publishing with a second client. For presence, check initial state on a new grant and no duplicate snapshot on unchanged access. |
+
+### Example ConnCase regression
+
+Here the signed-in user can read `own`, and the application hides inaccessible reports with a 404. Adapt the fixture names, route and expected denial to the project. Exercise the router so the test includes parameter parsing and access plugs.
+
+```elixir
+test "the path selects the report even when the query names another one", %{
+  conn: conn,
+  own: own,
+  foreign: foreign
+} do
+  assert response(get(conn, "/reports/#{own.id}"), 200)
+
+  denied = get(conn, "/reports/#{foreign.id}", %{"id" => own.id})
+  assert denied.path_params["id"] == to_string(foreign.id)
+  assert response(denied, 404)
+end
+```
+
 ## Regression rule
 
 A bug fix should normally include a test that fails before the fix and passes after it.
