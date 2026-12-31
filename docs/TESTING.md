@@ -94,6 +94,14 @@ Inspect `aliases/0`, `cli/0` and any configured `.check.exs` before assuming wha
 | Database adapter or feature flag | Exercise affected combinations. Report selected tags and partitions so a single shard cannot be mistaken for a full suite. |
 | Agent skill or harness | Give the same task and fixture to both versions. Decide the expected result before running them. Check an ordinary case and a case that should be excluded. Score observed behavior, including files changed and commands run. |
 
+## Testing an existing installation
+
+1. Record the revision, local changes and whether the trial uses the working tree or committed files. Use an isolated copy for comparisons. Preserve local project instructions during installation and compare the existing and incoming harness files before replacing them.
+2. Match the Elixir and OTP versions used by CI. Trace setup steps before `mix test`, including required executables, fonts, services and fixture data. Check whether the test alias creates and migrates its database or a CI script requires a fresh empty database and then seeds it. Verify the test storage target before running either path.
+3. Run `guidance` and `structure` first. Check the source of unmatched guides. For a possible secret, inspect the match locally without printing its value. Reproduce false alarms with synthetic strings. Keep scanning the affected directories.
+4. Run the appropriate project checks and record which stages actually ran. Before exporting `MIX_ENV=test` for an entire run, look for tools declared with `only: :dev`. Run those in their configured environment. If a check stops early, run independent checks separately where practical and record skipped stages.
+5. After correcting an environment issue, repeat the baseline with the same prerequisites as the candidate. Compare test counts, analyzer findings and configured exclusions separately. A successful exit can include skipped warnings.
+
 ## Validation commands
 
 Prefer repository-defined aliases. Baseline:

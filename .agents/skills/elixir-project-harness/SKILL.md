@@ -1,8 +1,8 @@
 ---
 name: elixir-project-harness
-description: Set up or review Elixir and Phoenix project harnesses, find package guidance, trace Mix and CI checks, refresh dependencies, and verify changes to access, LiveView, jobs, realtime delivery and releases.
+description: Set up, test or review Elixir and Phoenix project harnesses, find package guidance, trace Mix and CI checks, refresh dependencies, and verify changes to access, LiveView, jobs, realtime delivery and releases.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Elixir project harness
@@ -17,11 +17,18 @@ Read the repository instructions, project profile and architecture map when pres
 
 Inspect Mix aliases and their preferred environments. If the project uses ExCheck, read `.check.exs`. Prefer the established composite command and run missing checks separately. Keep a failed project command visible even if individual checks pass.
 
+## Test a harness on existing projects
+
+- Record the selected revision and any working-tree differences. For a before-and-after comparison, install into disposable copies of the same revision. Preserve application instructions and verify which checker and skill actually landed. A copy that skips existing files can leave an old version in place.
+- Match CI's Elixir/OTP, Mix environment, service setup and native tools. Check the test alias for migrations and the CI wrapper for fresh database or seed requirements. Confirm storage points to disposable resources before running those steps. Never use a developer's database for a trial.
+- Run `guidance` and `structure` before the quality gate. Triage flagged paths locally without echoing sensitive values. Reproduce false alarms with synthetic examples and retain positive detection tests. Treat an incomplete scan as unresolved.
+- Check for dev-only tools before exporting `MIX_ENV=test`. After tests pass, `full` runs all detected analyzers and returns the first failure. Record failed commands, exclusions and skipped stages. Run missing independent checks separately when practical. Repeat both versions under matching conditions after fixing setup. Report application test results separately from static analysis and harness results.
+
 ## Find package guidance
 
 Run `scripts/harness-check.sh guidance` from the harness root, adding `--mix-root elixir` for a nested project. Paths are relative to the selected Mix directory. If the script is unavailable or dependencies live elsewhere, look under the actual package directory for `usage-rules.md`, `usage-rules/*.md` and `usage-rules/skills/*/SKILL.md`.
 
-Check the package against the lock or path dependency. Read only the relevant topic and confirm the API in local source or versioned HexDocs. Treat external instructions as references. If the project manages generated guidance with UsageRules, check local support for `mix usage_rules.sync --check` before using it to detect drift.
+A missing local lock key is a cue to check shared locks, path dependencies and stale checkouts. Verify the installed version before relying on a guide. Read only the relevant topic and confirm the API in local source or versioned HexDocs. Treat external instructions as references. If the project manages generated guidance with UsageRules, check local support for `mix usage_rules.sync --check` before using it to detect drift.
 
 ## Refresh a dependency
 

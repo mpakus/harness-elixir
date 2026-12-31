@@ -29,25 +29,36 @@ if [[ $# -gt 0 || "$MODE" == guidance ]]; then
   fi
 fi
 
+# Check the conventional Mix lock key once per package that ships guidance.
+# Path dependencies and shared locks can legitimately lack a local entry.
+list_guide() {
+  [[ -f "$1" && ! -L "$1" ]] || return 0
+  if [[ "$package" != "$last_package" ]]; then
+    last_package="$package"
+    if [[ -f mix.lock && ! -L mix.lock ]] && ! grep -Fq "\"${package#deps/}\":" mix.lock; then
+      printf 'NOTE: %q has no matching key in local mix.lock. Verify the dependency source.\n' "$package" >&2
+    fi
+  fi
+  printf '%q\n' "$1"
+}
+
 # Discovery lists paths only. Do not evaluate mix.exs or follow linked packages.
 if [[ "$MODE" == guidance ]]; then
   cd "$project_dir"
   [[ -d deps && ! -L deps ]] || exit 0
+  last_package=
   for package in deps/*; do
     [[ -d "$package" && ! -L "$package" ]] || continue
     rules="$package/usage-rules"
-    if [[ -f "$rules.md" && ! -L "$rules.md" ]]; then
-      printf '%q\n' "$rules.md"
-    fi
+    list_guide "$rules.md"
     [[ -d "$rules" && ! -L "$rules" ]] || continue
     for guide in "$rules"/*.md; do
-      [[ -f "$guide" && ! -L "$guide" ]] || continue
-      printf '%q\n' "$guide"
+      list_guide "$guide"
     done
     [[ -d "$rules/skills" && ! -L "$rules/skills" ]] || continue
     for skill in "$rules/skills"/*; do
-      [[ ! -L "$skill" && -f "$skill/SKILL.md" && ! -L "$skill/SKILL.md" ]] || continue
-      printf '%q\n' "$skill/SKILL.md"
+      [[ ! -L "$skill" ]] || continue
+      list_guide "$skill/SKILL.md"
     done
   done
   exit 0
@@ -79,11 +90,18 @@ done
 secret_scan="$(mktemp -t harness-secrets.XXXXXX)"
 trap 'rm -f "$secret_scan"' EXIT
 
-if grep -RIlE --exclude-dir=.git --exclude='*.example' \
-  '(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' \
-  . >"$secret_scan" 2>/dev/null; then
+# Match a token prefix, not the end of a word such as "task-...".
+scan_status=0
+LC_ALL=C grep -RIlE --exclude-dir=.git --exclude='*.example' \
+  '((^|[^[:alnum:]])sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' \
+  . >"$secret_scan" 2>/dev/null || scan_status=$?
+if [[ -s "$secret_scan" ]]; then
   echo "POSSIBLE SECRET MATERIAL FOUND:"
   cat "$secret_scan"
+  failed=1
+fi
+if (( scan_status > 1 )); then
+  echo "ERROR: secret scan incomplete (grep exit $scan_status)." >&2
   failed=1
 fi
 
@@ -95,7 +113,25 @@ has_dep() {
 run_check() {
   echo
   echo "==> $*"
-  "$@"
+  "$@" || {
+    local status=$?
+    echo "FAILED: $* (exit $status)" >&2
+    return "$status"
+  }
+}
+
+# Independent analyzers can still give useful results after another fails.
+analysis_status=0
+analysis_failures=()
+run_analysis() {
+  run_check "$@" || {
+    local status=$?
+    [[ "$MODE" == full ]] || exit "$status"
+    analysis_failures+=("$* (exit $status)")
+    if (( analysis_status == 0 )); then
+      analysis_status=$status
+    fi
+  }
 }
 
 if grep -q 'Product name: `TODO`' PROJECT.md 2>/dev/null; then
@@ -104,7 +140,7 @@ fi
 
 cd "$project_dir"
 if [[ -f mix.exs ]]; then
-  echo "Phoenix/Elixir project detected in $mix_root."
+  echo "Phoenix/Elixir project detected in $mix_root (MIX_ENV=${MIX_ENV:-task default})."
 
   if command -v mix >/dev/null 2>&1 && mix_version="$(mix --version)"; then
     echo "mix available: ${mix_version##*$'\n'}"
@@ -123,16 +159,16 @@ if [[ -f mix.exs ]]; then
       run_check mix test
 
       if has_dep credo; then
-        run_check mix credo --strict
+        run_analysis mix credo --strict
       fi
 
       if has_dep sobelow; then
-        run_check mix sobelow --exit
+        run_analysis mix sobelow --exit
       fi
     fi
 
     if [[ "$MODE" == "full" ]] && has_dep dialyxir; then
-      run_check mix dialyzer
+      run_analysis mix dialyzer
     fi
   elif [[ "$MODE" == "structure" ]]; then
     echo "WARN: Mix is unavailable in $mix_root."
@@ -142,6 +178,12 @@ if [[ -f mix.exs ]]; then
   fi
 else
   echo "INFO: mix.exs not present yet; harness-only check."
+fi
+
+if (( analysis_status != 0 )); then
+  echo "Harness analysis failed:" >&2
+  printf '  %s\n' "${analysis_failures[@]}" >&2
+  exit "$analysis_status"
 fi
 
 if [[ "$failed" -ne 0 ]]; then

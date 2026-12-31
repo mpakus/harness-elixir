@@ -53,7 +53,9 @@ Run `scripts/harness-check.sh guidance` beside the root Mix project or select a 
 scripts/harness-check.sh guidance --mix-root elixir
 ```
 
-This read-only command lists shell-escaped paths relative to the selected Mix project. It looks under the local `deps/` directory for package rules, topic guides and bundled skills. It skips symlinks, prints no file contents and runs no Mix tasks or quality checks. An empty list can mean dependencies have yet to be fetched or live elsewhere. See [how to check the installed version](docs/ENGINEERING.md#package-guidance).
+This read-only command lists shell-escaped paths relative to the selected Mix project. It looks under the local `deps/` directory for package rules, topic guides and bundled skills. It skips symlinks, prints no file contents and runs no Mix tasks or quality checks. An empty list can mean dependencies have yet to be fetched or live elsewhere.
+
+When a local `mix.lock` exists, the command reports unmatched package names on stderr while preserving the path list on stdout. This is a text check for conventional lock keys. Shared locks, custom paths and leftover checkouts need [manual source verification](docs/ENGINEERING.md#package-guidance).
 
 The [agent skills review](docs/exec-plans/completed/2026-12-30-agent-skills.md) records the five projects behind this workflow.
 
@@ -70,6 +72,8 @@ The three check modes validate the harness files and scan for secrets from the i
 Use `structure` for a template check, `quality` for formatting, compilation, tests and configured Credo and Sobelow checks, and `full` to include configured Dialyzer checks. Both code-check modes fail when a Mix project is selected and Mix cannot start. See the [testing guide](docs/TESTING.md#matching-project-ci) for project-specific checks.
 
 The [GitHub project review](docs/exec-plans/completed/2026-12-30-github-project-review.md) records the five repositories and CI practices behind this workflow.
+
+For existing applications, see the [five-project trial](docs/exec-plans/completed/2026-12-30-five-projects.md) and [test setup guide](docs/TESTING.md#testing-an-existing-installation). Both modes stop on formatting, compilation or test failure. After tests pass, `full` runs all configured analyzers, reports each failure and returns the first failing status. `quality` stops at the first failure. A possible secret match or an incomplete scan also fails the check. Review flagged files locally and keep sensitive values out of logs.
 
 ## Files
 
