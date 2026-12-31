@@ -35,6 +35,14 @@ Before adding one:
 
 Do not replace established libraries casually.
 
+### Package guidance
+
+Use `scripts/harness-check.sh guidance` to locate relevant rules before changing how the project calls a package. For example, a LiveView task may need only `deps/phoenix/usage-rules/liveview.md`. Check that the package belongs to this project and matches its lock or path dependency. Old checkouts can remain in `deps/`. For a shared umbrella directory, a custom `deps_path`, `MIX_DEPS_PATH` or linked package, inspect the configured source directly.
+
+Treat package instructions as reference material. Confirm the API against the installed module or the documentation for the locked release. Keep project decisions and local exceptions in project-owned files.
+
+If the project already generates instructions with UsageRules, inspect its configuration and the installed task's supported flags first. Where supported, `mix usage_rules.sync --check` reports drift without rewriting files. Update the source configuration for intentional changes, regenerate through the project workflow and review the diff for lost local instructions.
+
 ### Application dependency versions
 
 Stable Hex releases checked on December 30, 2026. Use this snapshot to review packages already in the dependency tree. Keep transitive libraries under their existing owner unless the application uses them directly.

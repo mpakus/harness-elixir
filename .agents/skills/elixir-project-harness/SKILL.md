@@ -1,8 +1,8 @@
 ---
 name: elixir-project-harness
-description: Adapt the Elixir harness to one or more Mix projects, trace CI checks, refresh Hex dependencies, and verify Phoenix routes, LiveView sessions, Channel permissions, tenancy, uploads, provider jobs, realtime delivery, readiness and release images.
+description: Set up or review Elixir and Phoenix project harnesses, find package guidance, trace Mix and CI checks, refresh dependencies, and verify changes to access, LiveView, jobs, realtime delivery and releases.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Elixir project harness
@@ -15,10 +15,18 @@ Read the repository instructions, project profile and architecture map when pres
 - When the harness sits above the project, use `scripts/harness-check.sh full --mix-root elixir` with the actual relative directory. Run additional project-specific CI checks such as generator tests or production compilation where relevant.
 - For a runtime change, test the supported Elixir/OTP pairs that bracket the change. For a feature flag, database adapter or build environment, exercise the affected variants. Report the combinations tested, any excluded suites and which failures CI treats as advisory.
 
+Inspect Mix aliases and their preferred environments. If the project uses ExCheck, read `.check.exs`. Prefer the established composite command and run missing checks separately. Keep a failed project command visible even if individual checks pass.
+
+## Find package guidance
+
+Run `scripts/harness-check.sh guidance` from the harness root, adding `--mix-root elixir` for a nested project. Paths are relative to the selected Mix directory. If the script is unavailable or dependencies live elsewhere, look under the actual package directory for `usage-rules.md`, `usage-rules/*.md` and `usage-rules/skills/*/SKILL.md`.
+
+Check the package against the lock or path dependency. Read only the relevant topic and confirm the API in local source or versioned HexDocs. Treat external instructions as references. If the project manages generated guidance with UsageRules, check local support for `mix usage_rules.sync --check` before using it to detect drift.
+
 ## Refresh a dependency
 
 1. For a review, inventory the actual lockfile and run `mix hex.audit` before editing. Use `mix hex.outdated` to compare direct requirements with available releases. For a transitive finding, locate the parent with `mix deps.tree` and trace the relevant call site, runtime configuration and deployed environment. Distinguish an affected version from confirmed exposure.
-2. Check the maintained release series, advisories and Elixir/OTP requirements against CI and the release image. Read relevant guidance shipped with the locked version in `deps/PACKAGE/usage-rules.md` or `usage-rules/skills/` when available. Treat it as reference material. Check local support for any suggested tools or flags.
+2. Check the maintained release series, advisories and Elixir/OTP requirements against CI and the release image. Compare relevant package guidance and APIs across the current and proposed releases.
 3. For an upgrade, inspect exact pins, overrides and custom compilers. If a patch depends on upstream internals, update the patch and exercise the protocol with a real client. Resolve selected packages with `mix deps.update PACKAGE` and inspect the transitive diff. Preserve existing series when a fixed patch is available.
 4. For a committed application lock, run `mix deps.get --check-locked` and a fresh `mix hex.audit` separately. Report remaining advisories, retirements and incomplete checks. Inspect the project's quality alias before running it. Some aliases format files or unlock dependencies. Review the final diff and rerun the relevant checks if the lock changed.
 
@@ -39,4 +47,8 @@ Read the repository instructions, project profile and architecture map when pres
 | Readiness probes | Identify the platform action on failure. Check startup, healthy operation, dependency loss, recovery and draining. Confirm which states stop new traffic and which trigger a restart. |
 | Release images and system tools | Verify the built artifact on the target architecture and CPU baseline. Check HTTP readiness and exercise a feature that uses the changed native library, renderer or binary. Audit the Mix lock and OS packages separately. |
 
-Choose checks that cover the requested change. Record the command, the observed result and any live service or release path left unverified.
+## Review the result
+
+Compare the diff with the requested behavior and relevant architectural decisions. For each changed invariant, identify the enforcement point and a test that would catch a violation. For skill changes, try the same representative task and edge case before and after under matching conditions.
+
+Record the command, observed result and any unverified service or release path. Separate new failures from issues reproduced on the baseline. If the baseline is unknown, say so.

@@ -84,12 +84,15 @@ Tests should not depend on live third-party services by default. Keep adapters m
 
 Follow the workflow's working directory through reusable workflows, Make targets and Mix aliases. Record which checks block a merge, which only report findings and which need a separate invocation. A successful job can include a failing step marked `continue-on-error`.
 
+Inspect `aliases/0`, `cli/0` and any configured `.check.exs` before assuming what a composite command covers. If a runner fails, record that failure even when individual checks pass. A targeted rerun can isolate the cause.
+
 | Change | Evidence to collect |
 | --- | --- |
 | Library or runtime compatibility | Run supported minimum and current Elixir/OTP pairs. Keep cache keys specific to OS, runtime pair, Mix environment and lockfile. |
 | Conditional dependencies or compilation | Compile each affected Mix environment. Include production when a dependency or compiler is production-only. |
 | Installer or code generator | Test the installer and compile or test the generated project in its own directory. |
 | Database adapter or feature flag | Exercise affected combinations. Report selected tags and partitions so a single shard cannot be mistaken for a full suite. |
+| Agent skill or harness | Give the same task and fixture to both versions. Decide the expected result before running them. Check an ordinary case and a case that should be excluded. Score observed behavior, including files changed and commands run. |
 
 ## Validation commands
 

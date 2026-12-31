@@ -5,19 +5,52 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd -P "$SCRIPT_DIR/.."
 
 usage() {
-  echo "Usage: $0 [structure|quality|full] [--mix-root DIRECTORY]" >&2
+  echo "Usage: $0 [structure|quality|full|guidance] [--mix-root DIRECTORY]" >&2
   exit 2
 }
 
 MODE=structure
 case "${1:-}" in
-  structure|quality|full) MODE="$1"; shift ;;
+  structure|quality|full|guidance) MODE="$1"; shift ;;
 esac
 
 mix_root=.
 if (( $# > 0 )); then
   [[ $# == 2 && "$1" == "--mix-root" && -n "$2" && "$2" != /* ]] || usage
   mix_root="$2"
+fi
+
+project_dir="$PWD"
+if [[ $# -gt 0 || "$MODE" == guidance ]]; then
+  if ! project_dir="$(cd -P -- "./$mix_root" && pwd -P)" ||
+     [[ "$project_dir/" != "$PWD/"* || ! -f "$project_dir/mix.exs" ]]; then
+    echo "ERROR: select a directory with mix.exs inside the harness using --mix-root." >&2
+    exit 2
+  fi
+fi
+
+# Discovery lists paths only. Do not evaluate mix.exs or follow linked packages.
+if [[ "$MODE" == guidance ]]; then
+  cd "$project_dir"
+  [[ -d deps && ! -L deps ]] || exit 0
+  for package in deps/*; do
+    [[ -d "$package" && ! -L "$package" ]] || continue
+    rules="$package/usage-rules"
+    if [[ -f "$rules.md" && ! -L "$rules.md" ]]; then
+      printf '%q\n' "$rules.md"
+    fi
+    [[ -d "$rules" && ! -L "$rules" ]] || continue
+    for guide in "$rules"/*.md; do
+      [[ -f "$guide" && ! -L "$guide" ]] || continue
+      printf '%q\n' "$guide"
+    done
+    [[ -d "$rules/skills" && ! -L "$rules/skills" ]] || continue
+    for skill in "$rules/skills"/*; do
+      [[ ! -L "$skill" && -f "$skill/SKILL.md" && ! -L "$skill/SKILL.md" ]] || continue
+      printf '%q\n' "$skill/SKILL.md"
+    done
+  done
+  exit 0
 fi
 
 required=(
@@ -69,14 +102,7 @@ if grep -q 'Product name: `TODO`' PROJECT.md 2>/dev/null; then
   echo "WARN: PROJECT.md has not been initialized."
 fi
 
-if (( $# > 0 )); then
-  harness_root="$PWD"
-  if ! cd -P -- "./$mix_root" || [[ "$PWD/" != "$harness_root/"* || ! -f mix.exs ]]; then
-    echo "ERROR: --mix-root must select a directory with mix.exs inside the harness root." >&2
-    exit 2
-  fi
-fi
-
+cd "$project_dir"
 if [[ -f mix.exs ]]; then
   echo "Phoenix/Elixir project detected in $mix_root."
 

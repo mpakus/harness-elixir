@@ -26,6 +26,10 @@ What are we choosing?
 
 - TODO
 
+## Verification
+
+Which invariant follows from this decision? Give one example of a change that would break it, where the rule is enforced and how a reviewer can check it.
+
 ## Follow-up
 
 - TODO

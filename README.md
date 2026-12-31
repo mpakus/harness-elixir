@@ -45,6 +45,18 @@ For a Phoenix change, try “Use `$elixir-project-harness` to verify that a user
 
 For an existing installation, review and merge updates to the packaged files. The copy command skips files that already exist.
 
+## Find guidance for installed packages
+
+Run `scripts/harness-check.sh guidance` beside the root Mix project or select a nested project from the harness root.
+
+```bash
+scripts/harness-check.sh guidance --mix-root elixir
+```
+
+This read-only command lists shell-escaped paths relative to the selected Mix project. It looks under the local `deps/` directory for package rules, topic guides and bundled skills. It skips symlinks, prints no file contents and runs no Mix tasks or quality checks. An empty list can mean dependencies have yet to be fetched or live elsewhere. See [how to check the installed version](docs/ENGINEERING.md#package-guidance).
+
+The [agent skills review](docs/exec-plans/completed/2026-12-30-agent-skills.md) records the five projects behind this workflow.
+
 ## Checking nested Mix projects
 
 You can install the harness beside `mix.exs` or keep one copy at the repository root. For example, if the application lives in `elixir/`, run the following from the repository root.
@@ -53,7 +65,7 @@ You can install the harness beside `mix.exs` or keep one copy at the repository 
 scripts/harness-check.sh full --mix-root elixir
 ```
 
-The checker validates the harness files and scans for secrets from the installation directory. It runs Mix in the selected directory, which must be inside that tree and contain `mix.exs`. Repeat for each affected project. Without a directory argument, the checker uses the installation directory and performs only harness checks if it contains no `mix.exs`.
+The three check modes validate the harness files and scan for secrets from the installation directory. They run Mix in the selected directory, which must be inside that tree and contain `mix.exs`. Repeat for each affected project. Without a directory argument, the checker uses the installation directory and performs only harness checks if it contains no `mix.exs`.
 
 Use `structure` for a template check, `quality` for formatting, compilation, tests and configured Credo and Sobelow checks, and `full` to include configured Dialyzer checks. Both code-check modes fail when a Mix project is selected and Mix cannot start. See the [testing guide](docs/TESTING.md#matching-project-ci) for project-specific checks.
 

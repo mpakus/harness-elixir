@@ -41,6 +41,26 @@ export PATH="$fixture/bin:$PATH"
 export mix_log="$fixture/commands"
 export expected_root="$app/services/web app"
 echo '{:credo, "~> 1.7"}' > "$expected_root/mix.exs"
+
+# List installed guidance without running Mix, reading file contents or
+# picking up a different project's rules.
+deps="$expected_root/deps"
+mkdir -p "$deps/phoenix/usage-rules" "$deps/tool/usage-rules/skills/check" "$app/deps/other"
+echo "fixture content" > "$deps/tool/usage-rules.md"
+touch "$deps/phoenix/usage-rules/liveview.md" "$deps/tool/usage-rules/skills/check/SKILL.md"
+touch "$deps/tool/usage-rules/skills/check/notes.md" "$app/deps/other/usage-rules.md"
+ln -s "$app/deps/other" "$deps/linked"
+ln -s "$app/deps/other/usage-rules.md" "$deps/tool/usage-rules/linked.md"
+ln -s check "$deps/tool/usage-rules/skills/alias"
+"$check" guidance --mix-root "services/web app" > "$fixture/guides"
+LC_ALL=C sort -o "$fixture/guides" "$fixture/guides"
+diff -u - "$fixture/guides" <<'GUIDES'
+deps/phoenix/usage-rules/liveview.md
+deps/tool/usage-rules.md
+deps/tool/usage-rules/skills/check/SKILL.md
+GUIDES
+[[ ! -e "$mix_log" ]]
+
 "$check" --mix-root "services/web app"
 "$check" quality --mix-root "services/web app"
 diff -u - "$mix_log" <<'COMMANDS'
@@ -55,13 +75,21 @@ COMMANDS
 mkdir "$fixture/apps/outside"
 touch "$fixture/apps/outside/mix.exs"
 ln -s "$fixture/apps/outside" "$app/external"
+touch "$app/mix.exs"
+[[ "$("$check" guidance)" == "deps/other/usage-rules.md" ]]
+mkdir "$app/empty"
+mv "$app/mix.exs" "$app/empty/mix.exs"
+"$check" guidance --mix-root empty > "$fixture/empty-list"
+[[ ! -s "$fixture/empty-list" ]]
 for invalid in "services" "../outside" "external" "missing"; do
-  if "$check" full --mix-root "$invalid" > /dev/null 2>&1; then
-    echo "Accepted invalid Mix root: $invalid" >&2
-    exit 1
-  else
-    [[ $? == 2 ]]
-  fi
+  for mode in full guidance; do
+    if "$check" "$mode" --mix-root "$invalid" > /dev/null 2>&1; then
+      echo "Accepted invalid Mix root: $invalid" >&2
+      exit 1
+    else
+      [[ $? == 2 ]]
+    fi
+  done
 done
 
 if version_status=1 "$check" full --mix-root "services/web app" > /dev/null 2>&1; then
